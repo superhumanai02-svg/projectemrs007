@@ -1,0 +1,6 @@
+{
+  "name": "EMRS Shahpur — Eklavya Model Residential School, Betul (M.P.)",
+  "description": "Official institutional portal of Eklavya Model Residential School (EMRS) Shahpur, District Betul, Madhya Pradesh. Established in 2000 under Ministry of Tribal Affairs & MPSARAS, affiliated to CBSE (Classes VI–XII).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
