@@ -41,7 +41,10 @@ function sendJson(int $status, array $payload): void {
 
 function getRequestRoute(): string {
     if (isset($_GET['__route']) && is_string($_GET['__route'])) {
-        return trim($_GET['__route'], '/');
+        $qRoute = trim($_GET['__route'], '/');
+        if ($qRoute !== '' && $qRoute !== 'index.php') {
+            return $qRoute;
+        }
     }
     $uriPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
     $scriptDir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/api/index.php')), '/');
@@ -50,7 +53,13 @@ function getRequestRoute(): string {
     } elseif (strpos($uriPath, '/api/') === 0) {
         $uriPath = substr($uriPath, 5);
     }
-    return trim($uriPath, '/');
+    $trimmed = trim($uriPath, '/');
+    if (strpos($trimmed, 'index.php/') === 0) {
+        $trimmed = substr($trimmed, strlen('index.php/'));
+    } elseif ($trimmed === 'index.php') {
+        $trimmed = '';
+    }
+    return trim($trimmed, '/');
 }
 
 function readJsonBody(): array {
