@@ -1,0 +1,492 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized school portal administrator UID record for RBAC.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "PortalSetting": {
+      "title": "PortalSetting",
+      "description": "Singleton school portal configuration such as campus snapshot, custom logo, gallery metadata, and seed flags.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["campus_snapshot", "custom_logo", "gallery_meta", "seed_flags"]
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 900000
+        },
+        "badgeTextEn": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "badgeTextHi": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "titleEn": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "titleHi": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "subtitleEn": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "subtitleHi": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "fundingBadgeEn": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "fundingBadgeHi": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "descEn": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "descHi": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "noticesSeeded": {
+          "type": "boolean"
+        },
+        "gallerySeeded": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "type", "isPublic", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "GalleryPhoto": {
+      "title": "GalleryPhoto",
+      "description": "A school campus gallery photograph record with multilingual metadata.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 900000
+        },
+        "titleEn": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "titleHi": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "categoryEn": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "categoryHi": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "captionEn": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "captionHi": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "isCover": {
+          "type": "boolean"
+        },
+        "isCustom": {
+          "type": "boolean"
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["image", "video"]
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "maxLength": 900000
+        },
+        "duration": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "url", "titleEn", "titleHi", "category", "isPublic", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "FacultyPhoto": {
+      "title": "FacultyPhoto",
+      "description": "Passport photograph for a permanent or guest faculty member.",
+      "type": "object",
+      "properties": {
+        "facultyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "photoUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 900000
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["facultyId", "photoUrl", "isPublic", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "CustomFacultyMember": {
+      "title": "CustomFacultyMember",
+      "description": "Custom added faculty member profile record.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "nameHi": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "designation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "department": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "qualification": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "experienceYears": {
+          "type": "number"
+        },
+        "houseAssigned": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 900000
+        },
+        "isCustom": {
+          "type": "boolean"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "designation", "department", "isPublic", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "NoticeCircular": {
+      "title": "NoticeCircular",
+      "description": "Official school circular or notice with optional attachment URL or chunk reference.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "memoNo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "date": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Administration", "Admissions", "CBSE Exams", "Hostel & Mess", "Tenders", "Sports & Cultural"]
+        },
+        "titleEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "titleHi": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "summaryEn": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "summaryHi": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "issuedBy": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "attachmentSize": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "fileType": {
+          "type": "string",
+          "enum": ["pdf", "excel", "image", "doc", "link"]
+        },
+        "attachmentUrl": {
+          "type": "string",
+          "maxLength": 850000
+        },
+        "attachmentFileName": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "chunkCount": {
+          "type": "number"
+        },
+        "fullBodyEn": {
+          "type": "array",
+          "maxLength": 50
+        },
+        "isUrgent": {
+          "type": "boolean"
+        },
+        "isNew": {
+          "type": "boolean"
+        },
+        "customFileUploaded": {
+          "type": "boolean"
+        },
+        "isCustom": {
+          "type": "boolean"
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "memoNo", "date", "category", "titleEn", "fullBodyEn", "issuedBy", "isPublic", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "NoticeFileChunk": {
+      "title": "NoticeFileChunk",
+      "description": "Base64 chunk for notice circular attachments exceeding inline Firestore document size.",
+      "type": "object",
+      "properties": {
+        "noticeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "chunkIndex": {
+          "type": "number"
+        },
+        "totalChunks": {
+          "type": "number"
+        },
+        "mimeType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "data": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 750000
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["noticeId", "chunkIndex", "totalChunks", "mimeType", "data", "isPublic", "updatedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin UID allowlist."
+    },
+    "/portal_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PortalSetting" },
+      "description": "Singleton portal settings (campus_snapshot, custom_logo, gallery_meta, seed_flags)."
+    },
+    "/gallery_photos/{photoId}": {
+      "schema": { "$ref": "#/entities/GalleryPhoto" },
+      "description": "Permanent school photo gallery entries."
+    },
+    "/faculty_photos/{facultyId}": {
+      "schema": { "$ref": "#/entities/FacultyPhoto" },
+      "description": "Permanent faculty passport photos indexed by faculty ID."
+    },
+    "/custom_faculty/{memberId}": {
+      "schema": { "$ref": "#/entities/CustomFacultyMember" },
+      "description": "Custom added faculty members."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/NoticeCircular" },
+      "description": "Official notices and circulars."
+    },
+    "/notice_file_chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/NoticeFileChunk" },
+      "description": "Chunked binary base64 slices for large notice PDFs/attachments."
+    }
+  }
+}

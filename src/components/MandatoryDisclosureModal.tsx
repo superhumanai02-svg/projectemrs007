@@ -91,7 +91,7 @@ export const MandatoryDisclosureModal: React.FC<MandatoryDisclosureModalProps> =
               {[
                 { title: 'CBSE Affiliation Extension Letter (Govt. Category)', ref: 'CBSE/AFF/1020048/EX-02194' },
                 { title: 'MPSARAS / Tribal Welfare Dept. Society Registration', ref: 'MP/SOC/BPL/1999-2000/EMRS' },
-                { title: 'PWD Building Structural Safety Certificate (Betul Div.)', ref: 'PWD/BTL/SHP/2025-26/SAFE-88' },
+                { title: 'PWD Building Structural Safety Certificate (Betul Div.)', ref: 'PWD/BTL/SHP/2026-27/SAFE-88' },
                 { title: 'Fire Safety & Hostel Evacuation NOC', ref: 'FIRE/NP-SHAHPUR/2026/112' },
                 { title: 'PHE Drinking Water & Mess Hygiene Testing Certificate', ref: 'PHED/BETUL/LAB/2026/0419' },
                 { title: 'Academic Calendar & Parent-Teacher (SMC) Constitution', ref: 'EMRS/SHP/SMC/2026-27/01' },
@@ -126,6 +126,7 @@ export const MandatoryDisclosureModal: React.FC<MandatoryDisclosureModalProps> =
                   <tr className="bg-[#F3EDE2] text-[#143628] border-b border-[#DCD3C2] font-mono-code text-xs">
                     <th className="py-2.5 px-3">ACADEMIC YEAR</th>
                     <th className="py-2.5 px-3">CLASS X PASS %</th>
+                    <th className="py-2.5 px-3">VIDYALAYA TOPPER (CLASS X)</th>
                     <th className="py-2.5 px-3">CLASS XII PASS %</th>
                     <th className="py-2.5 px-3">VIDYALAYA TOPPER (CLASS XII)</th>
                   </tr>
@@ -137,6 +138,7 @@ export const MandatoryDisclosureModal: React.FC<MandatoryDisclosureModalProps> =
                       <td className="py-2.5 px-3 font-mono-code text-[#1B6B45] font-semibold">
                         {res.classXPercent} ({res.classXPassed}/{res.classXRegistered})
                       </td>
+                      <td className="py-2.5 px-3 font-medium text-[#1A211E]">{res.classXTopper || '—'}</td>
                       <td className="py-2.5 px-3 font-mono-code text-[#143628] font-semibold">
                         {res.classXIIPercent} ({res.classXIIPassed}/{res.classXIIRegistered})
                       </td>

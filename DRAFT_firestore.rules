@@ -1,0 +1,357 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // SHARED HARDENED PRIMITIVES
+    // -------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email in ['superhumanai02@gmail.com', 'emrslab2024@gmail.com'] ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // VALIDATION BLUEPRINTS
+    // -------------------------------------------------------------------------
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'role', 'createdAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.role == 'admin'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPortalSetting(data) {
+      return data.keys().hasAll(['id', 'type', 'isPublic', 'updatedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'type', 'isPublic', 'imageUrl', 'badgeTextEn', 'badgeTextHi',
+          'titleEn', 'titleHi', 'subtitleEn', 'subtitleHi', 'fundingBadgeEn', 'fundingBadgeHi',
+          'descEn', 'descHi', 'noticesSeeded', 'gallerySeeded', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.type in ['campus_snapshot', 'custom_logo', 'gallery_meta', 'seed_flags']
+        && data.isPublic == true
+        && data.updatedBy == request.auth.uid
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 900000))
+        && (!('badgeTextEn' in data) || (data.badgeTextEn is string && data.badgeTextEn.size() <= 300))
+        && (!('badgeTextHi' in data) || (data.badgeTextHi is string && data.badgeTextHi.size() <= 300))
+        && (!('titleEn' in data) || (data.titleEn is string && data.titleEn.size() <= 500))
+        && (!('titleHi' in data) || (data.titleHi is string && data.titleHi.size() <= 500))
+        && (!('subtitleEn' in data) || (data.subtitleEn is string && data.subtitleEn.size() <= 500))
+        && (!('subtitleHi' in data) || (data.subtitleHi is string && data.subtitleHi.size() <= 500))
+        && (!('fundingBadgeEn' in data) || (data.fundingBadgeEn is string && data.fundingBadgeEn.size() <= 200))
+        && (!('fundingBadgeHi' in data) || (data.fundingBadgeHi is string && data.fundingBadgeHi.size() <= 200))
+        && (!('descEn' in data) || (data.descEn is string && data.descEn.size() <= 2000))
+        && (!('descHi' in data) || (data.descHi is string && data.descHi.size() <= 2000))
+        && (!('noticesSeeded' in data) || data.noticesSeeded is bool)
+        && (!('gallerySeeded' in data) || data.gallerySeeded is bool);
+    }
+
+    function isValidGalleryPhoto(data) {
+      return data.keys().hasAll(['id', 'url', 'titleEn', 'titleHi', 'category', 'isPublic', 'updatedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'url', 'titleEn', 'titleHi', 'category', 'categoryEn', 'categoryHi',
+          'captionEn', 'captionHi', 'date', 'location', 'featured', 'isCover',
+          'isCustom', 'sortOrder', 'mediaType', 'thumbnailUrl', 'duration',
+          'isPublic', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.url is string && data.url.size() >= 1 && data.url.size() <= 900000
+        && data.titleEn is string && data.titleEn.size() <= 400
+        && data.titleHi is string && data.titleHi.size() <= 400
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 150
+        && data.isPublic == true
+        && data.updatedBy == request.auth.uid
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('categoryEn' in data) || (data.categoryEn is string && data.categoryEn.size() <= 150))
+        && (!('categoryHi' in data) || (data.categoryHi is string && data.categoryHi.size() <= 150))
+        && (!('captionEn' in data) || (data.captionEn is string && data.captionEn.size() <= 2000))
+        && (!('captionHi' in data) || (data.captionHi is string && data.captionHi.size() <= 2000))
+        && (!('date' in data) || (data.date is string && data.date.size() <= 100))
+        && (!('location' in data) || (data.location is string && data.location.size() <= 200))
+        && (!('featured' in data) || data.featured is bool)
+        && (!('isCover' in data) || data.isCover is bool)
+        && (!('isCustom' in data) || data.isCustom is bool)
+        && (!('sortOrder' in data) || data.sortOrder is number)
+        && (!('mediaType' in data) || data.mediaType in ['image', 'video'])
+        && (!('thumbnailUrl' in data) || (data.thumbnailUrl is string && data.thumbnailUrl.size() <= 900000))
+        && (!('duration' in data) || (data.duration is string && data.duration.size() <= 50));
+    }
+
+    function isValidFacultyPhoto(data) {
+      return data.keys().hasAll(['facultyId', 'photoUrl', 'isPublic', 'updatedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['facultyId', 'photoUrl', 'isPublic', 'updatedBy', 'createdAt', 'updatedAt'])
+        && isValidId(data.facultyId)
+        && data.photoUrl is string && data.photoUrl.size() >= 1 && data.photoUrl.size() <= 900000
+        && data.isPublic == true
+        && data.updatedBy == request.auth.uid
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomFacultyMember(data) {
+      return data.keys().hasAll(['id', 'name', 'designation', 'department', 'isPublic', 'updatedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'name', 'nameHi', 'designation', 'department', 'subject',
+          'qualification', 'experienceYears', 'houseAssigned', 'photoUrl',
+          'isCustom', 'isPublic', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 200
+        && data.designation is string && data.designation.size() >= 1 && data.designation.size() <= 200
+        && data.department is string && data.department.size() >= 1 && data.department.size() <= 150
+        && data.isPublic == true
+        && data.updatedBy == request.auth.uid
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('nameHi' in data) || (data.nameHi is string && data.nameHi.size() <= 200))
+        && (!('subject' in data) || (data.subject is string && data.subject.size() <= 200))
+        && (!('qualification' in data) || (data.qualification is string && data.qualification.size() <= 300))
+        && (!('experienceYears' in data) || data.experienceYears is number)
+        && (!('houseAssigned' in data) || (data.houseAssigned is string && data.houseAssigned.size() <= 150))
+        && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 900000))
+        && (!('isCustom' in data) || data.isCustom is bool);
+    }
+
+    function isValidNoticeCircular(data) {
+      return data.keys().hasAll(['id', 'memoNo', 'date', 'category', 'titleEn', 'fullBodyEn', 'issuedBy', 'isPublic', 'updatedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'memoNo', 'date', 'category', 'titleEn', 'titleHi',
+          'summaryEn', 'summaryHi', 'issuedBy', 'attachmentSize', 'fileType',
+          'attachmentUrl', 'attachmentFileName', 'chunkCount', 'fullBodyEn',
+          'isUrgent', 'isNew', 'customFileUploaded', 'isCustom', 'sortOrder',
+          'isPublic', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.memoNo is string && data.memoNo.size() >= 1 && data.memoNo.size() <= 150
+        && data.date is string && data.date.size() >= 1 && data.date.size() <= 100
+        && data.category in ['Administration', 'Admissions', 'CBSE Exams', 'Hostel & Mess', 'Tenders', 'Sports & Cultural']
+        && data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 500
+        && data.fullBodyEn is list && data.fullBodyEn.size() <= 50 && (data.fullBodyEn.size() == 0 || data.fullBodyEn[0] is string)
+        && data.issuedBy is string && data.issuedBy.size() >= 1 && data.issuedBy.size() <= 300
+        && data.isPublic == true
+        && data.updatedBy == request.auth.uid
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('titleHi' in data) || (data.titleHi is string && data.titleHi.size() <= 500))
+        && (!('summaryEn' in data) || (data.summaryEn is string && data.summaryEn.size() <= 2000))
+        && (!('summaryHi' in data) || (data.summaryHi is string && data.summaryHi.size() <= 2000))
+        && (!('attachmentSize' in data) || (data.attachmentSize is string && data.attachmentSize.size() <= 100))
+        && (!('fileType' in data) || data.fileType in ['pdf', 'excel', 'image', 'doc', 'link'])
+        && (!('attachmentUrl' in data) || (data.attachmentUrl is string && data.attachmentUrl.size() <= 850000))
+        && (!('attachmentFileName' in data) || (data.attachmentFileName is string && data.attachmentFileName.size() <= 300))
+        && (!('chunkCount' in data) || data.chunkCount is number)
+        && (!('isUrgent' in data) || data.isUrgent is bool)
+        && (!('isNew' in data) || data.isNew is bool)
+        && (!('customFileUploaded' in data) || data.customFileUploaded is bool)
+        && (!('isCustom' in data) || data.isCustom is bool)
+        && (!('sortOrder' in data) || data.sortOrder is number);
+    }
+
+    function isValidNoticeFileChunk(data) {
+      return data.keys().hasAll(['noticeId', 'chunkIndex', 'totalChunks', 'mimeType', 'data', 'isPublic', 'updatedBy', 'createdAt'])
+        && data.keys().hasOnly(['noticeId', 'chunkIndex', 'totalChunks', 'mimeType', 'data', 'isPublic', 'updatedBy', 'createdAt'])
+        && isValidId(data.noticeId)
+        && data.chunkIndex is number && data.chunkIndex >= 0 && data.chunkIndex <= 50
+        && data.totalChunks is number && data.totalChunks >= 1 && data.totalChunks <= 50
+        && data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 150
+        && data.data is string && data.data.size() >= 1 && data.data.size() <= 750000
+        && data.isPublic == true
+        && data.updatedBy == request.auth.uid
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // COLLECTION RULES
+    // -------------------------------------------------------------------------
+
+    // Startup connectivity check document
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Admin allowlist (PII/RBAC protected)
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isAdmin() || (isVerifiedUser() && request.auth.uid == adminUid));
+      allow list: if isAdmin() && existing().role == 'admin';
+      allow create: if isValidId(adminUid)
+        && isAdmin()
+        && isValidAdminUser(incoming())
+        && incoming().uid == adminUid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(adminUid) && isAdmin();
+    }
+
+    // Portal Settings (Campus Snapshot, Custom Logo, Gallery Meta, Seed Flags)
+    match /portal_settings/{settingId} {
+      allow get: if isValidId(settingId) && (resource == null || existing().isPublic == true);
+      allow list: if existing().isPublic == true;
+      allow create: if isValidId(settingId)
+        && isAdmin()
+        && isValidPortalSetting(incoming())
+        && incoming().id == settingId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(settingId)
+        && isAdmin()
+        && isValidPortalSetting(incoming())
+        && incoming().id == existing().id
+        && incoming().type == existing().type
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'imageUrl', 'badgeTextEn', 'badgeTextHi', 'titleEn', 'titleHi',
+          'subtitleEn', 'subtitleHi', 'fundingBadgeEn', 'fundingBadgeHi',
+          'descEn', 'descHi', 'noticesSeeded', 'gallerySeeded', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    // Photo Gallery Entries
+    match /gallery_photos/{photoId} {
+      allow get: if isValidId(photoId) && (resource == null || existing().isPublic == true);
+      allow list: if existing().isPublic == true;
+      allow create: if isValidId(photoId)
+        && isAdmin()
+        && isValidGalleryPhoto(incoming())
+        && incoming().id == photoId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(photoId)
+        && isAdmin()
+        && isValidGalleryPhoto(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'url', 'titleEn', 'titleHi', 'category', 'categoryEn', 'categoryHi',
+          'captionEn', 'captionHi', 'date', 'location', 'featured', 'isCover',
+          'isCustom', 'sortOrder', 'mediaType', 'thumbnailUrl', 'duration',
+          'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(photoId) && isAdmin();
+    }
+
+    // Faculty Passport Photos
+    match /faculty_photos/{facultyId} {
+      allow get: if isValidId(facultyId) && (resource == null || existing().isPublic == true);
+      allow list: if existing().isPublic == true;
+      allow create: if isValidId(facultyId)
+        && isAdmin()
+        && isValidFacultyPhoto(incoming())
+        && incoming().facultyId == facultyId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(facultyId)
+        && isAdmin()
+        && isValidFacultyPhoto(incoming())
+        && incoming().facultyId == existing().facultyId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['photoUrl', 'updatedBy', 'updatedAt']);
+      allow delete: if isValidId(facultyId) && isAdmin();
+    }
+
+    // Custom Faculty Members
+    match /custom_faculty/{memberId} {
+      allow get: if isValidId(memberId) && (resource == null || existing().isPublic == true);
+      allow list: if existing().isPublic == true;
+      allow create: if isValidId(memberId)
+        && isAdmin()
+        && isValidCustomFacultyMember(incoming())
+        && incoming().id == memberId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(memberId)
+        && isAdmin()
+        && isValidCustomFacultyMember(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'nameHi', 'designation', 'department', 'subject',
+          'qualification', 'experienceYears', 'houseAssigned', 'photoUrl',
+          'isCustom', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(memberId) && isAdmin();
+    }
+
+    // Notices & Circulars
+    match /notices/{noticeId} {
+      allow get: if isValidId(noticeId) && (resource == null || existing().isPublic == true);
+      allow list: if existing().isPublic == true;
+      allow create: if isValidId(noticeId)
+        && isAdmin()
+        && isValidNoticeCircular(incoming())
+        && incoming().id == noticeId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(noticeId)
+        && isAdmin()
+        && isValidNoticeCircular(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'memoNo', 'date', 'category', 'titleEn', 'titleHi',
+          'summaryEn', 'summaryHi', 'issuedBy', 'attachmentSize', 'fileType',
+          'attachmentUrl', 'attachmentFileName', 'chunkCount', 'fullBodyEn',
+          'isUrgent', 'isNew', 'customFileUploaded', 'isCustom', 'sortOrder',
+          'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(noticeId) && isAdmin();
+    }
+
+    // Chunked Binary Attachments for Large Circular PDFs
+    match /notice_file_chunks/{chunkId} {
+      allow get: if isValidId(chunkId) && (resource == null || existing().isPublic == true);
+      allow list: if existing().isPublic == true;
+      allow create: if isValidId(chunkId)
+        && isAdmin()
+        && isValidNoticeFileChunk(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(chunkId) && isAdmin();
+    }
+  }
+}

@@ -209,8 +209,8 @@ export const AdmissionPortalSection: React.FC<AdmissionPortalSectionProps> = ({ 
           </h2>
           <p className="mt-3 text-[#4A5550] text-base sm:text-lg leading-relaxed">
             {lang === 'hi'
-              ? 'ईएमआरएस शाहपुर में कक्षा ६वीं में प्रवेश परीक्षा (३० छात्र + ३० छात्राएं) तथा कक्षा ७, ८, ९ एवं ११वीं में रिक्त सीटों पर पार्श्व प्रवेश (Lateral Entry) दिया जाता है। संपूर्ण शिक्षा, आवास एवं भोजन पूर्णतः निःशुल्क है।'
-              : 'EMRS Shahpur admits 60 scholars (30 Boys + 30 Girls) every year in Class VI via the state-level EMRS Selection Test (EMRSST) on the MPTAAS portal, plus Lateral Entry in Classes IX & XI. Education, boarding, mess, uniforms, and books are 100% government-funded.'}
+              ? 'ईएमआरएस शाहपुर में कक्षा ६वीं में प्रवेश परीक्षा (३० छात्र + ३० छात्राएं) तथा कक्षा ७, ८, ९ एवं ११वीं में रिक्त सीटों पर पार्श्व प्रवेश (Lateral Entry) दिया जाता है। संपूर्ण शिक्षा, आवास, भोजन एवं निर्धारित गणवेश (छात्र: क्रीम शर्ट-मैरून पैंट; छात्रा: गुलाबी कुर्ता-सलवार) पूर्णतः निःशुल्क है।'
+              : 'EMRS Shahpur admits 60 scholars (30 Boys + 30 Girls) every year in Class VI via the state-level EMRS Selection Test (EMRSST) on the MPTAAS portal, plus Lateral Entry in Classes IX & XI. Education, boarding, mess, official uniforms (Boys: Cream Shirt + Maroon Trousers; Girls: Rose-Pink Kurti), and books are 100% government-funded.'}
           </p>
         </div>
 
@@ -422,8 +422,8 @@ export const AdmissionPortalSection: React.FC<AdmissionPortalSectionProps> = ({ 
               </h3>
               <p className="text-xs text-[#FAF7F2]/75 mt-1">
                 {lang === 'hi'
-                  ? 'ग्रामीण अभिभावकों की सहायता हेतु विद्यालय में निःशुल्क MPTAAS फॉर्म सहायता केंद्र उपलब्ध है।'
-                  : 'Need help with MPTAAS portal registration or physical verification? Book a desk slot at EMRS Shahpur.'}
+                  ? 'ग्रामीण अभिभावकों की सहायता हेतु विद्यालय में निःशुल्क सहायता केंद्र उपलब्ध है (हेल्पडेस्क: ९०३९०८५३२८)।'
+                  : 'Need help with registration? Call Helpdesk: 9039085328 or book a desk slot below.'}
               </p>
             </div>
 
