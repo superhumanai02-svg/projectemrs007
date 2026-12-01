@@ -1,5 +1,6 @@
 import { NoticeItem, Language } from '../data/schoolData';
 import { getPortalAuthHeaders } from '../lib/firebase';
+import { portalApiFetch, getResolvedApiUrl, toPhpRouterUrl } from '../lib/portalApi';
 import {
   fetchNoticesFromFirestore,
   syncNoticesToFirestore,
@@ -43,7 +44,7 @@ export async function loadNotices(defaultNotices: NoticeItem[]): Promise<NoticeI
 
   let serverPayload: { notices?: NoticeItem[] | null; resetToDefaults?: boolean; source?: string } | null = null;
   try {
-    const res = await fetch('/api/notices');
+    const res = await portalApiFetch('/api/notices');
     const contentType = res.headers.get('content-type') || '';
     if (res.ok && contentType.includes('application/json')) {
       serverPayload = await res.json();
@@ -126,7 +127,7 @@ export async function saveNotices(notices: NoticeItem[]): Promise<boolean> {
 
   // 2. Save to local server cache
   try {
-    await fetch('/api/notices', {
+    await portalApiFetch('/api/notices', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -170,7 +171,7 @@ export async function saveNotices(notices: NoticeItem[]): Promise<boolean> {
  */
 export async function resetNotices(defaultNotices: NoticeItem[]): Promise<NoticeItem[]> {
   try {
-    await fetch('/api/reset-notices', {
+    await portalApiFetch('/api/reset-notices', {
       method: 'POST',
       headers: { ...getPortalAuthHeaders() },
     });
@@ -319,9 +320,16 @@ export async function downloadOrOpenNoticeFile(notice: NoticeItem, lang: Languag
     if (notice.attachmentUrl.startsWith('/uploads/')) {
       try {
         const downloadApiUrl = `/api/download-file?url=${encodeURIComponent(notice.attachmentUrl)}&name=${encodeURIComponent(downloadName)}`;
-        const res = await fetch(downloadApiUrl);
+        let res = await fetch(getResolvedApiUrl(downloadApiUrl));
+        let contentType = res.headers.get('content-type') || '';
+        if (!res.ok || contentType.includes('text/html') || contentType.includes('application/json')) {
+          const phpUrl = toPhpRouterUrl(downloadApiUrl);
+          if (phpUrl !== getResolvedApiUrl(downloadApiUrl)) {
+            res = await fetch(phpUrl);
+            contentType = res.headers.get('content-type') || '';
+          }
+        }
         if (res.ok) {
-          const contentType = res.headers.get('content-type') || '';
           if (!contentType.includes('text/html') && !contentType.includes('application/json')) {
             const blob = await res.blob();
             triggerBlobDownload(blob, downloadName);

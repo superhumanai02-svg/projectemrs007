@@ -28,6 +28,7 @@ import {
   signInWithGoogleAdminDetailed,
   signOutAdmin,
 } from '../lib/firebase';
+import { portalApiFetch, getLastApiProbeDiagnostic } from '../lib/portalApi';
 import {
   migrateAllCurrentPortalDataToCloud,
   FIRESTORE_QUOTA_CONSOLE_URL,
@@ -91,7 +92,7 @@ export const HamburgerLoginSection: React.FC<HamburgerLoginSectionProps> = ({
       setIsAdmin(ok);
     });
 
-    fetch('/api/admin/status')
+    portalApiFetch('/api/admin/status')
       .then(async (res) => {
         const contentType = res.headers.get('content-type') || '';
         if (!res.ok || !contentType.includes('application/json')) {
@@ -188,18 +189,17 @@ export const HamburgerLoginSection: React.FC<HamburgerLoginSectionProps> = ({
         return;
       }
 
-      // 1. If direct portal password is not yet configured on Node server, perform one-time claim
-      if (backendAvailable !== false && portalConfigured === false) {
+      const tryClaimPassword = async (): Promise<'claimed' | 'already_configured' | 'handled_error' | 'unavailable'> => {
         if (passwordInput.length < 6) {
           setAuthError(
             lang === 'hi'
               ? 'पासवर्ड कम से कम 6 अक्षरों का रखें।'
               : 'Please choose a password of at least 6 characters.'
           );
-          return;
+          return 'handled_error';
         }
         try {
-          const claimRes = await fetch('/api/admin/claim', {
+          const claimRes = await portalApiFetch('/api/admin/claim', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email: cleanEmail, password: passwordInput }),
@@ -218,34 +218,45 @@ export const HamburgerLoginSection: React.FC<HamburgerLoginSectionProps> = ({
                   : '✓ Portal password saved & Admin unlocked (no 2-step verification)!'
               );
               if (onActionComplete) onActionComplete();
-              return;
+              return 'claimed';
             }
             if (claimData?.code === 'already_configured') {
               setPortalConfigured(true);
-            } else if (claimRes.status >= 400 && claimRes.status < 500 && claimRes.status !== 404 && claimRes.status !== 405) {
+              return 'already_configured';
+            }
+            if (claimRes.status >= 400 && claimRes.status < 500 && claimRes.status !== 404 && claimRes.status !== 405) {
               setAuthError(
                 claimData?.error ||
                   (lang === 'hi'
                     ? 'पासवर्ड सेट नहीं हो सका। कृपया पुनः प्रयास करें।'
                     : 'Unable to set portal password.')
               );
-              return;
+              return 'handled_error';
             }
-          } else {
-            setBackendAvailable(false);
           }
+          setBackendAvailable(false);
+          return 'unavailable';
         } catch {
           setBackendAvailable(false);
+          return 'unavailable';
+        }
+      };
+
+      // 1. If direct portal password is not yet configured on server, perform one-time claim
+      if (backendAvailable !== false && portalConfigured === false) {
+        const claimOutcome = await tryClaimPassword();
+        if (claimOutcome === 'claimed' || claimOutcome === 'handled_error') {
+          return;
         }
       }
 
-      // 2. Verify direct portal Email + Password against Node server (if running)
+      // 2. Verify direct portal Email + Password against Node / Hostinger PHP server
       let apiUnavailable = backendAvailable === false;
       let serverRejectedCredentials = false;
 
       if (!apiUnavailable) {
         try {
-          const loginRes = await fetch('/api/admin/login', {
+          const loginRes = await portalApiFetch('/api/admin/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email: cleanEmail, password: passwordInput }),
@@ -259,6 +270,13 @@ export const HamburgerLoginSection: React.FC<HamburgerLoginSectionProps> = ({
               setPasswordInput('');
               if (onActionComplete) onActionComplete();
               return;
+            }
+            if (loginRes.status === 400 && loginData?.code === 'not_configured') {
+              setPortalConfigured(false);
+              const claimOutcome = await tryClaimPassword();
+              if (claimOutcome === 'claimed' || claimOutcome === 'handled_error') {
+                return;
+              }
             }
             if (loginRes.status === 401) {
               serverRejectedCredentials = true;
@@ -306,11 +324,20 @@ export const HamburgerLoginSection: React.FC<HamburgerLoginSectionProps> = ({
       }
 
       if (apiUnavailable && fbResult.errorCode === 'provider_disabled') {
-        setAuthError(
-          lang === 'hi'
-            ? 'लाइव सर्वर पर Node लॉगिन API उपलब्ध नहीं है और Firebase में Email/Password साइन-इन चालू नहीं है। Firebase Console → Authentication → Sign-in method में Email/Password चालू करें (या Node सर्वर चलाएं)।'
-            : 'Static hosting has no Node login API, and Email/Password sign-in is disabled in Firebase Console. Enable Email/Password in Firebase Console → Authentication → Sign-in method (or run the Node server).'
-        );
+        const diag = getLastApiProbeDiagnostic();
+        if (diag === 'php_not_executed') {
+          setAuthError(
+            lang === 'hi'
+              ? `इस डोमेन (${currentHost}) पर PHP चल नहीं रहा है। जांचें कि वेबसाइट Hostinger public_html (PHP) से खुल रही है, या Firebase Email/Password चालू करें।`
+              : `PHP is not executing on "${currentHost}". Verify your domain points to Hostinger public_html (not static GitHub Pages), or enable Firebase Email/Password.`
+          );
+        } else {
+          setAuthError(
+            lang === 'hi'
+              ? `इस डोमेन (${currentHost}) पर /api/index.php फ़ाइल नहीं मिली (404)। जांचें कि डोमेन Hostinger public_html से ही खुल रहा है और GitHub Actions में FTP_SERVER_DIR सही public_html फ़ोल्डर में अपलोड कर रहा है।`
+              : `Could not reach /api/index.php on "${currentHost}" (404). Verify your domain points to Hostinger public_html and FTP_SERVER_DIR uploads into the site root.`
+          );
+        }
         return;
       }
 

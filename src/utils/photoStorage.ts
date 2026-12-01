@@ -10,6 +10,7 @@
  */
 
 import { auth, getPortalAuthHeaders, hasPortalAdminSession } from '../lib/firebase';
+import { portalApiFetch } from '../lib/portalApi';
 import {
   compressDataUrlForFirestore,
   resolveUploadUrlToDataUrl,
@@ -150,7 +151,7 @@ export function isVideoMediaUrl(url?: string, mediaType?: string): boolean {
 export async function uploadVideoToServer(
   file: File
 ): Promise<{ url: string; friendlySize?: string }> {
-  const res = await fetch('/api/upload-video', {
+  const res = await portalApiFetch('/api/upload-video', {
     method: 'POST',
     headers: {
       'Content-Type': file.type || 'application/octet-stream',
@@ -743,9 +744,9 @@ export async function reloadAndRestoreAllPreviousPhotos(
       fetchGalleryPhotosFromFirestore().catch(() => ({ photos: [], seeded: false })),
       fetchFacultyPhotosFromFirestore().catch(() => ({})),
       fetchCustomFacultyFromFirestore().catch(() => []),
-      fetch('/api/faculty-photos').then((r) => (r.ok ? r.json() : null)).catch(() => null),
-      fetch('/api/custom-faculty').then((r) => (r.ok ? r.json() : null)).catch(() => null),
-      fetch('/api/gallery-photos').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      portalApiFetch('/api/faculty-photos').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      portalApiFetch('/api/custom-faculty').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      portalApiFetch('/api/gallery-photos').then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]);
 
     if (facRes?.facultyPhotos && typeof facRes.facultyPhotos === 'object') {
@@ -824,7 +825,7 @@ export async function reloadAndRestoreAllPreviousPhotos(
     // ignore
   }
   if (hasPortalAdminSession()) {
-    fetch('/api/faculty-photos', {
+    portalApiFetch('/api/faculty-photos', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...getPortalAuthHeaders() },
       body: JSON.stringify({ facultyPhotos: recoveredFaculty, replaceAll: true }),
@@ -839,7 +840,7 @@ export async function reloadAndRestoreAllPreviousPhotos(
       // ignore
     }
     if (hasPortalAdminSession()) {
-      fetch('/api/custom-faculty', {
+      portalApiFetch('/api/custom-faculty', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...getPortalAuthHeaders() },
         body: JSON.stringify({ customFaculty: finalCustomFacultyList }),
@@ -866,7 +867,7 @@ export async function reloadAndRestoreAllPreviousPhotos(
       // ignore
     }
     if (hasPortalAdminSession()) {
-      fetch('/api/gallery-photos', {
+      portalApiFetch('/api/gallery-photos', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...getPortalAuthHeaders() },
         body: JSON.stringify({ photos: finalGalleryList }),
@@ -928,7 +929,7 @@ export async function loadPermanentGalleryPhotos(
   // 0a. Check Hostinger PHP backend first if explicitly seeded on this host
   if (!hasPendingSync) {
     try {
-      const res = await fetch('/api/gallery-photos');
+      const res = await portalApiFetch('/api/gallery-photos');
       const contentType = res.headers.get('content-type') || '';
       if (res.ok && contentType.includes('application/json')) {
         const data = await res.json();
@@ -1004,7 +1005,7 @@ export async function loadPermanentGalleryPhotos(
     }
 
     try {
-      const res = await fetch('/api/gallery-photos');
+      const res = await portalApiFetch('/api/gallery-photos');
       if (res.ok) {
         const data = await res.json();
         if (data && Array.isArray(data.photos) && data.photos.length > 0) {
@@ -1023,7 +1024,7 @@ export async function loadPermanentGalleryPhotos(
 
   // 1. Try server disk
   try {
-    const res = await fetch('/api/gallery-photos');
+    const res = await portalApiFetch('/api/gallery-photos');
     if (res.ok) {
       const data = await res.json();
       if (data && Array.isArray(data.photos) && data.photos.length > 0) {
@@ -1117,7 +1118,7 @@ export async function loadPermanentGalleryPhotos(
   // Synchronize result to client caches & authenticated server disk
   syncGalleryToClientCaches(result);
   if (hasPortalAdminSession()) {
-    fetch('/api/gallery-photos', {
+    portalApiFetch('/api/gallery-photos', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...getPortalAuthHeaders() },
       body: JSON.stringify({ photos: result }),
@@ -1189,7 +1190,7 @@ export async function savePermanentGalleryPhotos(
   await syncGalleryToClientCaches(processedPhotos);
 
   try {
-    await fetch('/api/gallery-photos', {
+    await portalApiFetch('/api/gallery-photos', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...getPortalAuthHeaders() },
       body: JSON.stringify({ photos: processedPhotos }),
@@ -1234,7 +1235,7 @@ export async function resetPermanentGalleryPhotos(
   defaultPhotos: StoredGalleryPhoto[]
 ): Promise<void> {
   try {
-    await fetch('/api/reset-gallery', {
+    await portalApiFetch('/api/reset-gallery', {
       method: 'POST',
       headers: { ...getPortalAuthHeaders() },
     });
@@ -1296,7 +1297,7 @@ async function readLocalSnapshotCaches(): Promise<CampusSnapshotData | null> {
   }
 
   try {
-    const res = await fetch('/api/campus-snapshot');
+    const res = await portalApiFetch('/api/campus-snapshot');
     if (res.ok) {
       const data = await res.json();
       if (data && data.snapshot && (data.snapshot.imageUrl || data.snapshot.titleEn)) {
@@ -1317,7 +1318,7 @@ export async function loadCampusSnapshot(
 
   if (!hasPendingSnapshotSync) {
     try {
-      const res = await fetch('/api/campus-snapshot');
+      const res = await portalApiFetch('/api/campus-snapshot');
       const contentType = res.headers.get('content-type') || '';
       if (res.ok && contentType.includes('application/json')) {
         const data = await res.json();
@@ -1402,7 +1403,7 @@ export async function saveCampusSnapshot(
   await syncSnapshotToClientCaches(payload);
 
   try {
-    await fetch('/api/campus-snapshot', {
+    await portalApiFetch('/api/campus-snapshot', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...getPortalAuthHeaders() },
       body: JSON.stringify({ snapshot: payload }),
@@ -1441,7 +1442,7 @@ export async function restoreOfficialCampusSnapshot(
   };
 
   try {
-    const res = await fetch('/api/reset-campus-snapshot', {
+    const res = await portalApiFetch('/api/reset-campus-snapshot', {
       method: 'POST',
       headers: { ...getPortalAuthHeaders() },
     });
@@ -1535,7 +1536,7 @@ async function readLocalFacultyPhotos(): Promise<Record<string, string>> {
   }
 
   try {
-    const res = await fetch('/api/faculty-photos');
+    const res = await portalApiFetch('/api/faculty-photos');
     if (res.ok) {
       const data = await res.json();
       if (data && data.facultyPhotos && typeof data.facultyPhotos === 'object') {
@@ -1561,7 +1562,7 @@ export async function loadAllFacultyPhotos(): Promise<Record<string, string>> {
   let phpAuthoritative: Record<string, string> | null = null;
   if (!hasPendingFaculty && !wasClearedLocally) {
     try {
-      const res = await fetch('/api/faculty-photos');
+      const res = await portalApiFetch('/api/faculty-photos');
       const contentType = res.headers.get('content-type') || '';
       if (res.ok && contentType.includes('application/json')) {
         const data = await res.json();
@@ -1621,7 +1622,7 @@ export async function loadAllFacultyPhotos(): Promise<Record<string, string>> {
   });
 
   if (hasOldStock && hasPortalAdminSession()) {
-    fetch('/api/faculty-photos', {
+    portalApiFetch('/api/faculty-photos', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...getPortalAuthHeaders() },
       body: JSON.stringify({ facultyPhotos: result, replaceAll: true }),
@@ -1672,7 +1673,7 @@ export async function saveFacultyPhoto(
 
   // 3. Save to server cache
   try {
-    await fetch('/api/faculty-photos', {
+    await portalApiFetch('/api/faculty-photos', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...getPortalAuthHeaders() },
       body: JSON.stringify({ facultyPhotos: all, replaceAll: true }),
@@ -1741,7 +1742,7 @@ export async function clearAllFacultyPhotos(): Promise<void> {
   }
 
   try {
-    await fetch('/api/clear-faculty-photos', {
+    await portalApiFetch('/api/clear-faculty-photos', {
       method: 'POST',
       headers: { ...getPortalAuthHeaders() },
     });
@@ -1794,11 +1795,11 @@ export async function deleteFacultyPhoto(facultyId: string): Promise<void> {
   }
 
   try {
-    await fetch(`/api/faculty-photos/${encodeURIComponent(facultyId)}`, {
+    await portalApiFetch(`/api/faculty-photos/${encodeURIComponent(facultyId)}`, {
       method: 'DELETE',
       headers: { ...getPortalAuthHeaders() },
     });
-    await fetch('/api/faculty-photos', {
+    await portalApiFetch('/api/faculty-photos', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...getPortalAuthHeaders() },
       body: JSON.stringify({ facultyPhotos: all, replaceAll: true }),
@@ -1835,7 +1836,7 @@ export async function loadCustomFacultyMembers(): Promise<CustomFacultyMember[]>
 
   // 0. Check Hostinger PHP backend first if explicitly saved
   try {
-    const res = await fetch('/api/custom-faculty');
+    const res = await portalApiFetch('/api/custom-faculty');
     const contentType = res.headers.get('content-type') || '';
     if (res.ok && contentType.includes('application/json')) {
       const data = await res.json();
@@ -1924,7 +1925,7 @@ export async function saveCustomFacultyMember(
   }
 
   try {
-    await fetch('/api/custom-faculty', {
+    await portalApiFetch('/api/custom-faculty', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...getPortalAuthHeaders() },
       body: JSON.stringify({ customFaculty: updatedList }),
@@ -1971,7 +1972,7 @@ export async function deleteCustomFacultyMember(memberId: string): Promise<void>
   }
 
   try {
-    await fetch('/api/custom-faculty', {
+    await portalApiFetch('/api/custom-faculty', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...getPortalAuthHeaders() },
       body: JSON.stringify({ customFaculty: filtered }),
@@ -2028,7 +2029,7 @@ async function readLocalLogo(): Promise<string | null> {
   }
 
   try {
-    const res = await fetch('/api/custom-logo');
+    const res = await portalApiFetch('/api/custom-logo');
     if (res.ok) {
       const data = await res.json();
       if (data && data.logo) return data.logo;
@@ -2052,7 +2053,7 @@ export async function loadCustomLogo(): Promise<string | null> {
 
   // Check Hostinger PHP backend first if explicitly saved
   try {
-    const res = await fetch('/api/custom-logo');
+    const res = await portalApiFetch('/api/custom-logo');
     const contentType = res.headers.get('content-type') || '';
     if (res.ok && contentType.includes('application/json')) {
       const data = await res.json();
@@ -2113,7 +2114,7 @@ export async function saveCustomLogo(logoDataUrlOrLink: string): Promise<string>
   }
 
   try {
-    await fetch('/api/custom-logo', {
+    await portalApiFetch('/api/custom-logo', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...getPortalAuthHeaders() },
       body: JSON.stringify({ logo: finalUrl }),
@@ -2144,7 +2145,7 @@ export async function deleteCustomLogo(): Promise<void> {
   setPendingFlag(LOGO_PENDING_SYNC_KEY, true);
 
   try {
-    await fetch('/api/custom-logo', {
+    await portalApiFetch('/api/custom-logo', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...getPortalAuthHeaders() },
       body: JSON.stringify({ logo: null }),
@@ -2211,7 +2212,7 @@ export async function loadHeroBackground(): Promise<string | null> {
   }
 
   try {
-    const res = await fetch('/api/hero-background');
+    const res = await portalApiFetch('/api/hero-background');
     if (res.ok) {
       const data = await res.json();
       if (data && typeof data.url === 'string' && data.url) {
@@ -2244,7 +2245,7 @@ export async function saveHeroBackground(imageUrl: string): Promise<string> {
   }
 
   try {
-    await fetch('/api/hero-background', {
+    await portalApiFetch('/api/hero-background', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...getPortalAuthHeaders() },
       body: JSON.stringify({ url: preparedUrl }),
@@ -2277,7 +2278,7 @@ export async function resetHeroBackground(): Promise<void> {
   }
 
   try {
-    await fetch('/api/hero-background', {
+    await portalApiFetch('/api/hero-background', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...getPortalAuthHeaders() },
       body: JSON.stringify({ url: null }),
@@ -2301,7 +2302,7 @@ export async function loadGallerySectionMeta(
   let serverMeta: GallerySectionMeta | null = null;
   let isPhpMeta = false;
   try {
-    const res = await fetch('/api/gallery-meta');
+    const res = await portalApiFetch('/api/gallery-meta');
     const contentType = res.headers.get('content-type') || '';
     if (res.ok && contentType.includes('application/json')) {
       const data = await res.json();
@@ -2396,7 +2397,7 @@ export async function saveGallerySectionMeta(
   }
 
   try {
-    await fetch('/api/gallery-meta', {
+    await portalApiFetch('/api/gallery-meta', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...getPortalAuthHeaders() },
       body: JSON.stringify({ meta }),
