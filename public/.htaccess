@@ -9,11 +9,11 @@
   # Never allow direct web access to private portal-data directory
   RewriteRule ^portal-data(/.*)?$ - [R=403,L]
 
-  # Stop rewriting once routed to api/index.php (prevents Apache per-dir rewrite loop)
-  RewriteRule ^api/index\.php$ - [L]
+  # Stop rewriting once routed to backend/index.php (prevents Apache per-dir rewrite loop)
+  RewriteRule ^backend/index\.php$ - [L]
 
-  # Route /api/* requests to PHP API router (Hostinger public_html)
-  RewriteRule ^api/(.*)$ api/index.php?__route=$1 [QSA,L]
+  # Route /backend/* requests to PHP API router (Hostinger public_html)
+  RewriteRule ^backend/(.*)$ backend/index.php?__route=$1 [QSA,L]
 
   # Serve existing files and directories directly
   RewriteCond %{REQUEST_FILENAME} -f [OR]

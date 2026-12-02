@@ -1,24 +1,24 @@
 /**
  * Portal API Transport Helper
  * Works seamlessly across:
- *  1. Node.js / Express backend (`server.ts`) via `/api/*`
- *  2. Hostinger `public_html` PHP with `.htaccess` rewrite via `/api/*`
- *  3. Hostinger `public_html` PHP WITHOUT `.htaccess` / mod_rewrite via `/api/index.php?__route=*`
+ *  1. Node.js / Express backend (`server.ts`) via `/backend/*`
+ *  2. Hostinger `public_html` PHP with `.htaccess` rewrite via `/backend/*`
+ *  3. Hostinger `public_html` PHP WITHOUT `.htaccess` / mod_rewrite via `/backend/index.php?__route=*`
  */
 
 let phpDirectRouterDetected: boolean | null = null;
 let lastProbeDiagnostic: 'ok' | 'not_found' | 'php_not_executed' | 'network_error' | null = null;
 
 export function toPhpRouterUrl(apiPath: string): string {
-  if (!apiPath.startsWith('/api/')) return apiPath;
-  const withoutPrefix = apiPath.slice('/api/'.length);
+  if (!apiPath.startsWith('/backend/')) return apiPath;
+  const withoutPrefix = apiPath.slice('/backend/'.length);
   const qIdx = withoutPrefix.indexOf('?');
   const route = qIdx === -1 ? withoutPrefix : withoutPrefix.slice(0, qIdx);
   const existingQuery = qIdx === -1 ? '' : withoutPrefix.slice(qIdx + 1);
   const encodedRoute = encodeURIComponent(route);
   return existingQuery
-    ? `/api/index.php?__route=${encodedRoute}&${existingQuery}`
-    : `/api/index.php?__route=${encodedRoute}`;
+    ? `/backend/index.php?__route=${encodedRoute}&${existingQuery}`
+    : `/backend/index.php?__route=${encodedRoute}`;
 }
 
 export function getResolvedApiUrl(apiPath: string): string {
@@ -60,7 +60,7 @@ export async function portalApiFetch(
     firstRes = null;
   }
 
-  // Fallback: hit `/api/index.php?__route=...` directly in case `.htaccess` was skipped or rewrite is disabled
+  // Fallback: hit `/backend/index.php?__route=...` directly in case `.htaccess` was skipped or rewrite is disabled
   try {
     const phpRes = await fetch(toPhpRouterUrl(apiPath), init);
     const phpCt = (phpRes.headers.get('content-type') || '').toLowerCase();

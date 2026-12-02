@@ -44,7 +44,7 @@ export async function loadNotices(defaultNotices: NoticeItem[]): Promise<NoticeI
 
   let serverPayload: { notices?: NoticeItem[] | null; resetToDefaults?: boolean; source?: string } | null = null;
   try {
-    const res = await portalApiFetch('/api/notices');
+    const res = await portalApiFetch('/backend/notices');
     const contentType = res.headers.get('content-type') || '';
     if (res.ok && contentType.includes('application/json')) {
       serverPayload = await res.json();
@@ -127,7 +127,7 @@ export async function saveNotices(notices: NoticeItem[]): Promise<boolean> {
 
   // 2. Save to local server cache
   try {
-    await portalApiFetch('/api/notices', {
+    await portalApiFetch('/backend/notices', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -171,7 +171,7 @@ export async function saveNotices(notices: NoticeItem[]): Promise<boolean> {
  */
 export async function resetNotices(defaultNotices: NoticeItem[]): Promise<NoticeItem[]> {
   try {
-    await portalApiFetch('/api/reset-notices', {
+    await portalApiFetch('/backend/reset-notices', {
       method: 'POST',
       headers: { ...getPortalAuthHeaders() },
     });
@@ -319,7 +319,7 @@ export async function downloadOrOpenNoticeFile(notice: NoticeItem, lang: Languag
     // 3. If it's a server file (/uploads/...): fetch binary through download API
     if (notice.attachmentUrl.startsWith('/uploads/')) {
       try {
-        const downloadApiUrl = `/api/download-file?url=${encodeURIComponent(notice.attachmentUrl)}&name=${encodeURIComponent(downloadName)}`;
+        const downloadApiUrl = `/backend/download-file?url=${encodeURIComponent(notice.attachmentUrl)}&name=${encodeURIComponent(downloadName)}`;
         let res = await fetch(getResolvedApiUrl(downloadApiUrl));
         let contentType = res.headers.get('content-type') || '';
         if (!res.ok || contentType.includes('text/html') || contentType.includes('application/json')) {

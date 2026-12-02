@@ -149,7 +149,7 @@ function verifyPortalSessionToken(token: string): { email: string } | null {
   }
 }
 
-app.get('/api/admin/status', (_req, res) => {
+app.get('/backend/admin/status', (_req, res) => {
   const envConfigured = Boolean(process.env.ADMIN_PORTAL_PASSWORD?.trim());
   const stored = readJsonFile(ADMIN_AUTH_FILE) as StoredAdminCredential | null;
   const claimed = Boolean(stored?.hash && stored?.salt);
@@ -160,7 +160,7 @@ app.get('/api/admin/status', (_req, res) => {
   });
 });
 
-app.post('/api/admin/claim', (req, res) => {
+app.post('/backend/admin/claim', (req, res) => {
   try {
     const envPassword = process.env.ADMIN_PORTAL_PASSWORD?.trim();
     const existing = readJsonFile(ADMIN_AUTH_FILE) as StoredAdminCredential | null;
@@ -205,7 +205,7 @@ app.post('/api/admin/claim', (req, res) => {
   }
 });
 
-app.post('/api/admin/login', (req, res) => {
+app.post('/backend/admin/login', (req, res) => {
   try {
     const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
@@ -247,7 +247,7 @@ app.post('/api/admin/login', (req, res) => {
   }
 });
 
-app.get('/api/admin/me', (req, res) => {
+app.get('/backend/admin/me', (req, res) => {
   const authHeader = String(req.headers.authorization || '');
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
   const verified = token ? verifyPortalSessionToken(token) : null;
@@ -258,7 +258,7 @@ app.get('/api/admin/me', (req, res) => {
 });
 
 // System status and health check
-app.get('/api/status', (_req, res) => {
+app.get('/backend/status', (_req, res) => {
   res.json({
     status: 'online',
     portal: 'EMRS Shahpur Official Portal',
@@ -415,7 +415,7 @@ function saveBase64FileToDisk(base64Payload: string, originalFileName = 'notice_
 }
 
 // 1. Upload & save images permanently to server disk
-app.post('/api/upload-image', (req, res) => {
+app.post('/backend/upload-image', (req, res) => {
   try {
     const { image, filename } = req.body;
     if (!image || typeof image !== 'string') {
@@ -440,7 +440,7 @@ app.post('/api/upload-image', (req, res) => {
 });
 
 // 1b. Upload & save arbitrary files (PDF, Excel, Word, Images) permanently to server disk
-app.post('/api/upload-file', (req, res) => {
+app.post('/backend/upload-file', (req, res) => {
   try {
     const { file, filename } = req.body;
     if (!file || typeof file !== 'string') {
@@ -474,7 +474,7 @@ app.post('/api/upload-file', (req, res) => {
 const ALLOWED_VIDEO_EXTENSIONS = new Set(['mp4', 'webm', 'mov', 'm4v', 'ogg']);
 
 app.post(
-  '/api/upload-video',
+  '/backend/upload-video',
   express.raw({ type: ['video/*', 'application/octet-stream'], limit: '100mb' }),
   (req, res) => {
     try {
@@ -542,12 +542,12 @@ app.post(
 );
 
 // 1c. Official Notices API (Permanent Storage)
-app.get('/api/notices', (_req, res) => {
+app.get('/backend/notices', (_req, res) => {
   const notices = readJsonFile('notices.json');
   res.json({ notices });
 });
 
-app.post('/api/notices', (req, res) => {
+app.post('/backend/notices', (req, res) => {
   try {
     const { notices } = req.body;
     if (!Array.isArray(notices)) {
@@ -580,7 +580,7 @@ app.post('/api/notices', (req, res) => {
   }
 });
 
-app.post('/api/reset-notices', (_req, res) => {
+app.post('/backend/reset-notices', (_req, res) => {
   try {
     const filePath = path.join(DATA_DIR, 'notices.json');
     if (fs.existsSync(filePath)) {
@@ -593,7 +593,7 @@ app.post('/api/reset-notices', (_req, res) => {
 });
 
 // 1d. Safe Binary File Download Endpoint (with RFC Content-Disposition, MIME headers, and fallback)
-app.get('/api/download-file', (req, res) => {
+app.get('/backend/download-file', (req, res) => {
   try {
     const rawUrl = String(req.query.url || '');
     const requestedName = String(req.query.name || '');
@@ -637,12 +637,12 @@ app.get('/api/download-file', (req, res) => {
 });
 
 // 2. Gallery Photos API (Permanent)
-app.get('/api/gallery-photos', (_req, res) => {
+app.get('/backend/gallery-photos', (_req, res) => {
   const photos = readJsonFile('gallery_photos.json');
   res.json({ photos });
 });
 
-app.post('/api/gallery-photos', (req, res) => {
+app.post('/backend/gallery-photos', (req, res) => {
   try {
     const { photos } = req.body;
     if (!Array.isArray(photos)) {
@@ -673,7 +673,7 @@ app.post('/api/gallery-photos', (req, res) => {
   }
 });
 
-app.post('/api/reset-gallery', (_req, res) => {
+app.post('/backend/reset-gallery', (_req, res) => {
   try {
     const filePath = path.join(DATA_DIR, 'gallery_photos.json');
     if (fs.existsSync(filePath)) {
@@ -699,7 +699,7 @@ const OFFICIAL_DEFAULT_SNAPSHOT = {
 };
 
 // 3. Campus Snapshot API (Permanent)
-app.get('/api/campus-snapshot', (_req, res) => {
+app.get('/backend/campus-snapshot', (_req, res) => {
   let snapshot = readJsonFile('campus_snapshot.json');
   if (!snapshot || !snapshot.imageUrl) {
     snapshot = OFFICIAL_DEFAULT_SNAPSHOT;
@@ -708,7 +708,7 @@ app.get('/api/campus-snapshot', (_req, res) => {
   res.json({ snapshot });
 });
 
-app.post('/api/campus-snapshot', (req, res) => {
+app.post('/backend/campus-snapshot', (req, res) => {
   try {
     const { snapshot } = req.body;
     if (!snapshot || typeof snapshot !== 'object') {
@@ -731,7 +731,7 @@ app.post('/api/campus-snapshot', (req, res) => {
   }
 });
 
-app.post('/api/reset-campus-snapshot', (_req, res) => {
+app.post('/backend/reset-campus-snapshot', (_req, res) => {
   try {
     writeJsonFile('campus_snapshot.json', OFFICIAL_DEFAULT_SNAPSHOT);
     res.json({ success: true, snapshot: OFFICIAL_DEFAULT_SNAPSHOT });
@@ -741,12 +741,12 @@ app.post('/api/reset-campus-snapshot', (_req, res) => {
 });
 
 // 4. Faculty Passport Photos API (Permanent)
-app.get('/api/faculty-photos', (_req, res) => {
+app.get('/backend/faculty-photos', (_req, res) => {
   const facultyPhotos = readJsonFile('faculty_photos.json') || {};
   res.json({ facultyPhotos });
 });
 
-app.post('/api/faculty-photos', (req, res) => {
+app.post('/backend/faculty-photos', (req, res) => {
   try {
     const { facultyPhotos, replaceAll } = req.body;
     if (replaceAll) {
@@ -762,7 +762,7 @@ app.post('/api/faculty-photos', (req, res) => {
   }
 });
 
-app.post('/api/clear-faculty-photos', (_req, res) => {
+app.post('/backend/clear-faculty-photos', (_req, res) => {
   try {
     writeJsonFile('faculty_photos.json', {});
     res.json({ success: true });
@@ -771,7 +771,7 @@ app.post('/api/clear-faculty-photos', (_req, res) => {
   }
 });
 
-app.delete('/api/faculty-photos/:id', (req, res) => {
+app.delete('/backend/faculty-photos/:id', (req, res) => {
   try {
     const { id } = req.params;
     const existing = readJsonFile('faculty_photos.json') || {};
@@ -784,12 +784,12 @@ app.delete('/api/faculty-photos/:id', (req, res) => {
 });
 
 // 4b. Custom Faculty Members API (Permanent)
-app.get('/api/custom-faculty', (_req, res) => {
+app.get('/backend/custom-faculty', (_req, res) => {
   const customFaculty = readJsonFile('custom_faculty.json') || [];
   res.json({ customFaculty });
 });
 
-app.post('/api/custom-faculty', (req, res) => {
+app.post('/backend/custom-faculty', (req, res) => {
   try {
     const { customFaculty } = req.body;
     if (Array.isArray(customFaculty)) {
@@ -802,12 +802,12 @@ app.post('/api/custom-faculty', (req, res) => {
 });
 
 // 5. Custom Logo API (Permanent)
-app.get('/api/custom-logo', (_req, res) => {
+app.get('/backend/custom-logo', (_req, res) => {
   const logoData = readJsonFile('custom_logo.json');
   res.json({ logo: logoData?.logo || null });
 });
 
-app.post('/api/custom-logo', (req, res) => {
+app.post('/backend/custom-logo', (req, res) => {
   try {
     const { logo } = req.body;
     writeJsonFile('custom_logo.json', { logo: logo || null });
@@ -818,12 +818,12 @@ app.post('/api/custom-logo', (req, res) => {
 });
 
 // 6. Gallery Section Meta API (Permanent)
-app.get('/api/gallery-meta', (_req, res) => {
+app.get('/backend/gallery-meta', (_req, res) => {
   const meta = readJsonFile('gallery_meta.json');
   res.json({ meta });
 });
 
-app.post('/api/gallery-meta', (req, res) => {
+app.post('/backend/gallery-meta', (req, res) => {
   try {
     const { meta } = req.body;
     writeJsonFile('gallery_meta.json', meta || {});
@@ -834,12 +834,12 @@ app.post('/api/gallery-meta', (req, res) => {
 });
 
 // 7. Front-Page Hero Background API (Permanent)
-app.get('/api/hero-background', (_req, res) => {
+app.get('/backend/hero-background', (_req, res) => {
   const data = readJsonFile('hero_background.json');
   res.json({ url: data?.url || null });
 });
 
-app.post('/api/hero-background', (req, res) => {
+app.post('/backend/hero-background', (req, res) => {
   try {
     const { url } = req.body;
     if (!url) {
@@ -862,8 +862,8 @@ app.post('/api/hero-background', (req, res) => {
 // ---------------------------------------------------------------------------
 // VITE DEV SERVER OR PRODUCTION STATIC SERVING
 // ---------------------------------------------------------------------------
-app.use('/api', (req, res) => {
-  res.status(404).json({ error: 'API endpoint not found', path: req.path });
+app.use('/backend', (req, res) => {
+  res.status(404).json({ error: 'Backend endpoint not found', path: req.path });
 });
 
 async function startServer() {

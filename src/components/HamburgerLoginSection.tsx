@@ -92,7 +92,7 @@ export const HamburgerLoginSection: React.FC<HamburgerLoginSectionProps> = ({
       setIsAdmin(ok);
     });
 
-    portalApiFetch('/api/admin/status')
+    portalApiFetch('/backend/admin/status')
       .then(async (res) => {
         const contentType = res.headers.get('content-type') || '';
         if (!res.ok || !contentType.includes('application/json')) {
@@ -199,7 +199,7 @@ export const HamburgerLoginSection: React.FC<HamburgerLoginSectionProps> = ({
           return 'handled_error';
         }
         try {
-          const claimRes = await portalApiFetch('/api/admin/claim', {
+          const claimRes = await portalApiFetch('/backend/admin/claim', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email: cleanEmail, password: passwordInput }),
@@ -256,7 +256,7 @@ export const HamburgerLoginSection: React.FC<HamburgerLoginSectionProps> = ({
 
       if (!apiUnavailable) {
         try {
-          const loginRes = await portalApiFetch('/api/admin/login', {
+          const loginRes = await portalApiFetch('/backend/admin/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email: cleanEmail, password: passwordInput }),
@@ -334,8 +334,8 @@ export const HamburgerLoginSection: React.FC<HamburgerLoginSectionProps> = ({
         } else {
           setAuthError(
             lang === 'hi'
-              ? `इस डोमेन (${currentHost}) पर /api/index.php फ़ाइल नहीं मिली (404)। जांचें कि डोमेन Hostinger public_html से ही खुल रहा है और GitHub Actions में FTP_SERVER_DIR सही public_html फ़ोल्डर में अपलोड कर रहा है।`
-              : `Could not reach /api/index.php on "${currentHost}" (404). Verify your domain points to Hostinger public_html and FTP_SERVER_DIR uploads into the site root.`
+              ? `इस डोमेन (${currentHost}) पर /backend/index.php फ़ाइल नहीं मिली (404)। जांचें कि डोमेन Hostinger public_html से ही खुल रहा है और GitHub Actions में FTP_SERVER_DIR सही public_html फ़ोल्डर में अपलोड कर रहा है।`
+              : `Could not reach /backend/index.php on "${currentHost}" (404). Verify your domain points to Hostinger public_html and FTP_SERVER_DIR uploads into the site root.`
           );
         }
         return;
