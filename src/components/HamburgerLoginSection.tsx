@@ -17,7 +17,6 @@ import {
 } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import {
-  BOOTSTRAPPED_ADMIN_EMAILS,
   isBootstrappedAdminEmail,
   setPortalAdminSession,
   subscribeAdminAuthState,
@@ -72,7 +71,7 @@ export const HamburgerLoginSection: React.FC<HamburgerLoginSectionProps> = ({
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
   const [portalConfigured, setPortalConfigured] = useState<boolean | null>(null);
   const [backendAvailable, setBackendAvailable] = useState<boolean | null>(null);
-  const [emailInput, setEmailInput] = useState<string>('emrslab2024@gmail.com');
+  const [emailInput, setEmailInput] = useState<string>('');
   const [passwordInput, setPasswordInput] = useState<string>('');
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [isEmailLoading, setIsEmailLoading] = useState<boolean>(false);
@@ -183,8 +182,8 @@ export const HamburgerLoginSection: React.FC<HamburgerLoginSectionProps> = ({
       if (!isBootstrappedAdminEmail(cleanEmail)) {
         setAuthError(
           lang === 'hi'
-            ? `केवल अधिकृत एडमिन ईमेल (${BOOTSTRAPPED_ADMIN_EMAILS.join(' या ')}) से लॉगिन करें।`
-            : `Only authorized admin emails (${BOOTSTRAPPED_ADMIN_EMAILS.join(' or ')}) are allowed.`
+            ? 'केवल अधिकृत एडमिन ईमेल से लॉगिन करें।'
+            : 'Only authorized administrator emails are allowed.'
         );
         return;
       }
@@ -375,8 +374,8 @@ export const HamburgerLoginSection: React.FC<HamburgerLoginSectionProps> = ({
       } else if (status === 'unauthorized') {
         setAuthError(
           lang === 'hi'
-            ? `पासवर्ड रीसेट केवल अधिकृत ईमेल (${BOOTSTRAPPED_ADMIN_EMAILS.join(' या ')}) के लिए उपलब्ध है।`
-            : `Password reset is only available for authorized admin emails (${BOOTSTRAPPED_ADMIN_EMAILS.join(' or ')}).`
+            ? 'पासवर्ड रीसेट केवल अधिकृत एडमिन ईमेल के लिए उपलब्ध है।'
+            : 'Password reset is only available for authorized administrator emails.'
         );
       } else if (status === 'provider_disabled') {
         setAuthError(
@@ -555,14 +554,12 @@ export const HamburgerLoginSection: React.FC<HamburgerLoginSectionProps> = ({
       }
 
       if (result.errorCode === 'unauthorized_email' || result.errorCode === 'cancelled') {
-        const adminEmailsEn = BOOTSTRAPPED_ADMIN_EMAILS.join(' or ');
-        const adminEmailsHi = BOOTSTRAPPED_ADMIN_EMAILS.join(' या ');
         setSyncStatus({
           type: 'error',
           text:
             lang === 'hi'
-              ? `केवल अधिकृत एडमिन ईमेल (${adminEmailsHi}) क्लाउड सिंक कर सकते हैं।`
-              : `Only ${adminEmailsEn} can sync changes to Cloud Firestore.`,
+              ? 'केवल अधिकृत एडमिन ईमेल क्लाउड सिंक कर सकते हैं।'
+              : 'Only authorized administrator emails can sync changes to Cloud Firestore.',
         });
         return;
       }
@@ -681,8 +678,8 @@ export const HamburgerLoginSection: React.FC<HamburgerLoginSectionProps> = ({
                     <UserCheck className="w-3 h-3 shrink-0 text-[#C85A32]" />
                     <span className="text-[#B91C1C]">
                       {lang === 'hi'
-                        ? `बदलाव हेतु ${BOOTSTRAPPED_ADMIN_EMAILS.join(' या ')} से लॉगिन करें`
-                        : `Sign in with ${BOOTSTRAPPED_ADMIN_EMAILS.join(' or ')} to edit`}
+                        ? 'बदलाव हेतु अधिकृत एडमिन खाते से लॉगिन करें'
+                        : 'Sign in with an authorized administrator account to edit'}
                     </span>
                   </>
                 )}
@@ -787,7 +784,7 @@ export const HamburgerLoginSection: React.FC<HamburgerLoginSectionProps> = ({
                 type="email"
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
-                placeholder="emrslab2024@gmail.com"
+                placeholder={lang === 'hi' ? 'एडमिन ईमेल दर्ज करें' : 'Enter Administrator Email'}
                 autoComplete="email"
                 required
                 className="w-full pl-8 pr-3 py-2 rounded-lg bg-white border border-[#DCD3C2] focus:border-[#143628] focus:outline-none text-xs text-[#143628] font-mono-code"
@@ -823,11 +820,8 @@ export const HamburgerLoginSection: React.FC<HamburgerLoginSectionProps> = ({
               </button>
             </div>
 
-            <div className="flex items-center justify-between text-[11px] px-0.5">
-              <span className="text-[#7A8B82] font-mono-code truncate max-w-[60%]">
-                {BOOTSTRAPPED_ADMIN_EMAILS.join(' / ')}
-              </span>
-              {portalConfigured !== false && (
+            {portalConfigured !== false && (
+              <div className="flex items-center justify-end text-[11px] px-0.5">
                 <button
                   type="button"
                   onClick={handlePasswordReset}
@@ -836,8 +830,8 @@ export const HamburgerLoginSection: React.FC<HamburgerLoginSectionProps> = ({
                 >
                   {lang === 'hi' ? 'पासवर्ड मदद?' : 'Password Help?'}
                 </button>
-              )}
-            </div>
+              </div>
+            )}
 
             <button
               type="submit"

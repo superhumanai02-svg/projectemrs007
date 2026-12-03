@@ -345,7 +345,6 @@ if ($route === 'admin/status' && $method === 'GET') {
         'configured' => $configured,
         'envConfigured' => false,
         'backend' => 'php',
-        'authorizedEmails' => AUTHORIZED_ADMIN_EMAILS,
     ]);
 }
 

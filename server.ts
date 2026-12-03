@@ -156,7 +156,6 @@ app.get('/backend/admin/status', (_req, res) => {
   res.json({
     configured: envConfigured || claimed,
     envConfigured,
-    authorizedEmails: AUTHORIZED_ADMIN_EMAILS,
   });
 });
 
