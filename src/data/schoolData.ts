@@ -634,7 +634,7 @@ export const FACULTY_DATA: FacultyMember[] = [
     nameHi: 'श्री.दयाराम विश्वकर्मा',
     designation: 'PGT Hindi',
     subject: 'Hindi Literature',
-    department: 'Languages',
+    department: 'Languages,NSS',
     qualification: 'M.A. (Hindi, Urdu, Sanskrit, English), B.Ed.',
     experienceYears: 28,
   },
@@ -666,8 +666,8 @@ export const FACULTY_DATA: FacultyMember[] = [
     nameHi: 'श्री.बिश्वजीत तरफदार',
     designation: 'PGT Sanskrit',
     subject: 'Sanskrit & Indian Languages',
-    department: 'Languages',
-    qualification: 'M.A. (Sanskrit), B.Ed.',
+    department: 'Languages,Local examination controller',
+    qualification: 'M.A. (Sanskrit), B.Ed.Net With JRF',
     experienceYears: 4,
     houseAssigned: 'Brahmaputra House (MALE)'
   },
@@ -925,95 +925,105 @@ export const FACULTY_DATA: FacultyMember[] = [
     experienceYears: 2
   },
   {
-    id: 'guest-fac-01',
+    id: 'fac-31',
     name: 'Mrs. Veena Sahu',
     nameHi: 'श्रीमती वीणा साहू',
-    designation: 'PGT Chemistry (Guest)',
+    designation: 'PGT Chemistry',
     subject: 'Chemistry',
     department: 'Science & Mathematics',
     qualification: 'M.Sc., B.Ed.',
     experienceYears: 3
   },
   {
-    id: 'guest-fac-02',
+    id: 'fac-32',
     name: 'Mrs. Sonam Rai',
     nameHi: 'श्रीमती सोनम राय',
-    designation: 'PGT English (Guest)',
+    designation: 'PGT English',
     subject: 'English',
     department: 'Languages',
     qualification: 'M.A., B.Ed.',
     experienceYears: 3
   },
   {
-    id: 'guest-fac-03',
+    id: 'fac-33',
     name: 'Mr. Rohit Jain',
     nameHi: 'श्री.रोहित जैन',
-    designation: 'PGT Economics (Guest)',
+    designation: 'PGT Economics',
     subject: 'Economics',
     department: 'Humanities & Commerce',
     qualification: 'M.A., B.Ed.',
     experienceYears: 3
   },
   {
-    id: 'guest-fac-04',
-    name: 'Miss Maya Sahu',
-    nameHi: 'सुश्री माया साहू',
-    designation: 'PGT Commerce (Guest)',
-    subject: 'Retail',
-    department: 'Humanities & Commerce',
-    qualification: 'M.Com., B.Ed., MPSET',
-    experienceYears: 10
-  },
-  {
-    id: 'guest-fac-05',
+    id: 'fac-34',
     name: 'Mr. Bheram Singh Bhinde',
     nameHi: 'श्री.भेरम सिंह भिंडे',
-    designation: 'TGT Hindi (Guest)',
+    designation: 'TGT Hindi',
     subject: 'Hindi',
     department: 'Languages',
     qualification: 'M.A., B.Ed.',
     experienceYears: 3
   },
   {
-    id: 'guest-fac-06',
+    id: 'fac-35',
     name: 'Mr. Naresh Barse',
     nameHi: 'श्री.नरेश बरसे',
-    designation: 'TGT Hindi (Guest)',
+    designation: 'TGT Hindi',
     subject: 'HINDI',
     department: 'HINDI CULTURAL',
     qualification: 'B.A., B.Ed., M.A. (Geography)',
     experienceYears: 6
   },
   {
-    id: 'guest-fac-07',
+    id: 'fac-36',
     name: 'Mrs. Savita Jhade',
     nameHi: 'श्रीमती सविता झाड़े',
-    designation: 'TGT Maths (Guest)',
+    designation: 'TGT Maths',
     subject: 'Mathematics',
     department: 'Science & Mathematics',
     qualification: 'M.Sc., B.Ed.',
     experienceYears: 3
   },
   {
-    id: 'guest-fac-08',
+    id: 'fac-37',
     name: 'Mr. Vishal Kushwah',
     nameHi: 'श्री.विशाल कुशवाह',
-    designation: 'TGT Computer Science (Guest)',
+    designation: 'TGT Computer Science',
     subject: 'Computer Science',
     department: 'Computer Science',
-    qualification: 'B.Tech.',
+    qualification: 'B.Tech,M.Tech',
     experienceYears: 4
   },
   {
-    id: 'guest-fac-09',
+    id: 'fac-38',
     name: 'Mr. Ashok Narre',
     nameHi: 'श्री.अशोक नर्रे',
-    designation: 'ICT Instructor (Guest)',
+    designation: 'ICT Instructor',
     subject: 'Computer Lab / ICT',
     department: 'Computer Science',
     qualification: 'B.Tech.',
     experienceYears: 1
-  },  
+  }, 
+  {
+    id: 'fac-39',
+    name: 'Miss Maya Sahu',
+    nameHi: 'सुश्री माया साहू',
+    designation: 'Retail Teacher',
+    subject: 'Retail',
+    department: 'Humanities & Commerce',
+    qualification: 'M.Com., B.Ed., MPSET',
+    experienceYears: 10
+  }, 
+  {
+    id: 'fac-40',
+    name: 'Mrs. Sonal kapse ',
+    nameHi: 'श्रीमती सोनल कपसे ',
+    designation: 'Counsellor',
+    subject: 'Counsellor',
+    department: 'Humanities & Counseling',
+    qualification: 'M.A.and PG Diploma in Guidance and Counseling',
+    experienceYears: 2
+  }, 
 ];
 export const MANDATORY_DISCLOSURE_TABLES = {
   generalInfo: [
