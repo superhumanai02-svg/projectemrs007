@@ -666,7 +666,7 @@ export const FACULTY_DATA: FacultyMember[] = [
     nameHi: 'श्री.बिश्वजीत तरफदार',
     designation: 'PGT Sanskrit',
     subject: 'Sanskrit & Indian Languages',
-    department: 'Languages,Local examination controller',
+    department: 'Languages,Local Examination Controller',
     qualification: 'M.A. (Sanskrit), B.Ed.Net With JRF',
     experienceYears: 4,
     houseAssigned: 'Brahmaputra House (MALE)'
@@ -986,7 +986,7 @@ export const FACULTY_DATA: FacultyMember[] = [
   },
   {
     id: 'fac-37',
-    name: 'Mr. Vishal Kushwah',
+    name: 'Mr. Vishal Kushwaha',
     nameHi: 'श्री.विशाल कुशवाह',
     designation: 'TGT Computer Science',
     subject: 'Computer Science',
@@ -998,7 +998,7 @@ export const FACULTY_DATA: FacultyMember[] = [
     id: 'fac-38',
     name: 'Mr. Ashok Narre',
     nameHi: 'श्री.अशोक नर्रे',
-    designation: 'ICT Instructor',
+    designation: 'Lab Assistant / ICT',
     subject: 'Computer Lab / ICT',
     department: 'Computer Science',
     qualification: 'B.Tech.',
